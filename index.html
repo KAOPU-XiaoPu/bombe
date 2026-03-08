@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enigma & Bombe 模拟器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center; color: #e0e0e0; border-bottom: none; margin-bottom: 0;">图灵破解恩尼格玛机 交互模拟</h1>
+        <p style="text-align: center; color: #aaa; margin-bottom: 20px; font-size: 0.9em;">体验二战密码战：先用上方的【恩尼格玛机】加密，再用下方的【炸弹机】破解</p>
+
+        <!-- 上半部分：恩尼格玛机 -->
+        <section id="enigma-section">
+            <header>
+                <h2>ENIGMA MACHINE (恩尼格玛机)</h2>
+                <p class="instruction-text">
+                    <strong>1. 加密操作：</strong> 调整三个转子位置（例如 MCK），然后点击键盘输入字母。<br>
+                    <small>注意：每次点击键盘，最右边的转子都会转动一格，进而带动其他转子，不断改变加密规则。</small>
+                </p>
+                <!-- 移除 output-tape -->
+            </header>
+
+            <div class="machine-body">
+                <!-- 转子区域 -->
+                <div class="rotors-container">
+                    <div class="rotor-group-label" style="position: absolute; top: -20px; color: #888; font-size: 0.8em; width: 100%; text-align: center;">转子设置 (Rotors) - 决定加密的核心密钥</div>
+                    <div class="rotor" id="rotor-left">
+                        <div class="rotor-window">A</div>
+                        <div class="rotor-notch">▼</div>
+                        <div class="rotor-label">左转子 (慢)</div>
+                        <button class="rotor-btn up">▲</button>
+                        <button class="rotor-btn down">▼</button>
+                    </div>
+                    <div class="rotor" id="rotor-middle">
+                        <div class="rotor-window">A</div>
+                        <div class="rotor-notch">▼</div>
+                        <div class="rotor-label">中转子 (中)</div>
+                        <button class="rotor-btn up">▲</button>
+                        <button class="rotor-btn down">▼</button>
+                    </div>
+                    <div class="rotor" id="rotor-right">
+                        <div class="rotor-window">A</div>
+                        <div class="rotor-notch">▼</div>
+                        <div class="rotor-label">右转子 (快)</div>
+                        <button class="rotor-btn up">▲</button>
+                        <button class="rotor-btn down">▼</button>
+                    </div>
+                </div>
+
+                <!-- 灯泡显示区 -->
+                <div class="lampboard">
+                    <!-- QWERT 布局 -->
+                    <div class="row">
+                        <div class="lamp" data-char="Q">Q</div><div class="lamp" data-char="W">W</div><div class="lamp" data-char="E">E</div><div class="lamp" data-char="R">R</div><div class="lamp" data-char="T">T</div><div class="lamp" data-char="Z">Z</div><div class="lamp" data-char="U">U</div><div class="lamp" data-char="I">I</div><div class="lamp" data-char="O">O</div>
+                    </div>
+                    <div class="row">
+                        <div class="lamp" data-char="A">A</div><div class="lamp" data-char="S">S</div><div class="lamp" data-char="D">D</div><div class="lamp" data-char="F">F</div><div class="lamp" data-char="G">G</div><div class="lamp" data-char="H">H</div><div class="lamp" data-char="J">J</div><div class="lamp" data-char="K">K</div>
+                    </div>
+                    <div class="row">
+                        <div class="lamp" data-char="P">P</div><div class="lamp" data-char="Y">Y</div><div class="lamp" data-char="X">X</div><div class="lamp" data-char="C">C</div><div class="lamp" data-char="V">V</div><div class="lamp" data-char="B">B</div><div class="lamp" data-char="N">N</div><div class="lamp" data-char="M">M</div><div class="lamp" data-char="L">L</div>
+                    </div>
+                </div>
+
+                <!-- 键盘输入区 -->
+                <div class="keyboard">
+                    <div class="row">
+                        <button class="key" data-char="Q">Q</button><button class="key" data-char="W">W</button><button class="key" data-char="E">E</button><button class="key" data-char="R">R</button><button class="key" data-char="T">T</button><button class="key" data-char="Z">Z</button><button class="key" data-char="U">U</button><button class="key" data-char="I">I</button><button class="key" data-char="O">O</button>
+                    </div>
+                    <div class="row">
+                        <button class="key" data-char="A">A</button><button class="key" data-char="S">S</button><button class="key" data-char="D">D</button><button class="key" data-char="F">F</button><button class="key" data-char="G">G</button><button class="key" data-char="H">H</button><button class="key" data-char="J">J</button><button class="key" data-char="K">K</button>
+                    </div>
+                    <div class="row">
+                        <button class="key" data-char="P">P</button><button class="key" data-char="Y">Y</button><button class="key" data-char="X">X</button><button class="key" data-char="C">C</button><button class="key" data-char="V">V</button><button class="key" data-char="B">B</button><button class="key" data-char="N">N</button><button class="key" data-char="M">M</button><button class="key" data-char="L">L</button>
+                    </div>
+                </div>
+
+                <!-- 输出区域：明文和密文记录 -->
+                <div class="io-panel">
+                    <div class="io-group">
+                        <label>原文输入 (Plaintext):</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="input-history" readonly placeholder="点击键盘输入...">
+                            <button id="btn-backspace" title="删除最后一个字符">⌫</button>
+                            <button id="btn-clear" title="清空所有">Clear</button>
+                        </div>
+                    </div>
+                    <div class="io-group">
+                        <label>密文输出 (Ciphertext):</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="output-tape" readonly placeholder="加密结果...">
+                            <button id="btn-copy" title="复制密文">Copy</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 插线板区域已移除 -->
+            </div>
+        </section>
+
+        <!-- 下半部分：炸弹机 -->
+        <section id="bombe-section">
+            <header>
+                <h2>THE BOMBE (图灵炸弹机)</h2>
+                <p class="instruction-text">
+                    <strong>2. 破解操作：</strong> 假设我们截获了一段密文，并猜到了其中一部分的意思（比如猜密文"XJTYQS"的意思是"WETTER"）。<br>
+                    <small>这就是“明文攻击”。炸弹机会快速尝试所有转子组合，找出哪一个设置能把 WETTER 变成 XJTYQS。</small>
+                </p>
+                <div class="bombe-status">
+                    <span id="bombe-state">状态: 空闲 (IDLE)</span>
+                </div>
+            </header>
+            
+            <div class="bombe-controls">
+                <div class="crib-input">
+                    <label>密文 (Ciphertext):</label>
+                    <input type="text" id="crib-ciphertext" placeholder="从恩尼格玛机加密获得...">
+                </div>
+                <div class="crib-input">
+                    <label>猜测明文 (Crib):</label>
+                    <input type="text" id="crib-plaintext" placeholder="你输入的原文...">
+                </div>
+                <button id="import-from-enigma" class="import-btn">↓ 从恩尼格玛机导入</button>
+                <button id="start-bombe" class="action-btn">开始破解 (START)</button>
+            </div>
+
+            <div class="bombe-display">
+                <div class="menu-diagram" id="menu-diagram">
+                    <!-- 动态生成的菜单逻辑图 -->
+                    <p class="placeholder-text">逻辑连线图将显示在这里...</p>
+                </div>
+                <div class="drum-visuals" id="drum-visuals">
+                    <p style="width: 100%; text-align: center; color: #888; margin-bottom: 10px; font-size: 0.8em;">当前扫描的转子位置 (Current Scanning)</p>
+                    <div class="drum-container">
+                        <!-- 动态生成的转鼓 -->
+                    </div>
+                    <div id="scanning-status" style="width: 100%; text-align: center; color: var(--accent-color); margin-top: 10px; font-family: monospace;">等待启动...</div>
+                </div>
+            </div>
+            
+
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
